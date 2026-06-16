@@ -1,0 +1,32 @@
+model Categoria {
+  id       Int       @id @default(autoincrement())
+  nome     String    
+  produtos Produto[] // Uma categoria tem muitos produtos
+}
+
+model Produto {
+  id               Int         @id @default(autoincrement())
+  nome             String
+  precoVenda       Float
+  categoriaId      Int
+  categoria        Categoria   @relation(fields: [categoriaId], references: [id])
+  itensVenda       ItemVenda[] // Um produto está em muitos itens de venda
+}
+
+model Venda {
+  id         Int         @id @default(autoincrement())
+  dataHora   DateTime    @default(now())
+  usuarioId  Int
+  usuario    Usuario     @relation(fields: [usuarioId], references: [id])
+  itensVenda ItemVenda[] // Uma venda tem muitos itens
+}
+
+model ItemVenda {
+  id            Int     @id @default(autoincrement())
+  vendaId       Int
+  venda         Venda   @relation(fields: [vendaId], references: [id])
+  produtoId     Int
+  produto       Produto @relation(fields: [produtoId], references: [id])
+  quantidade    Int
+  precoUnitario Float
+}
