@@ -1,6 +1,5 @@
 node_modules
-PORT=3000
-DATABASE_URL="postgresql://postgres:senai@localhost:5432/mexecaoutilidades"
+# Keep environment variables out of version control
 .env
 
 /generated/prisma

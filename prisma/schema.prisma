@@ -1,32 +1,46 @@
-model Categoria {
-  id       Int       @id @default(autoincrement())
-  nome     String    
-  produtos Produto[] // Uma categoria tem muitos produtos
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
-model Produto {
-  id               Int         @id @default(autoincrement())
-  nome             String
-  precoVenda       Float
-  categoriaId      Int
-  categoria        Categoria   @relation(fields: [categoriaId], references: [id])
-  itensVenda       ItemVenda[] // Um produto está em muitos itens de venda
+generator client {
+  provider = "prisma-client-js"
 }
 
-model Venda {
-  id         Int         @id @default(autoincrement())
-  dataHora   DateTime    @default(now())
-  usuarioId  Int
-  usuario    Usuario     @relation(fields: [usuarioId], references: [id])
-  itensVenda ItemVenda[] // Uma venda tem muitos itens
+enum Role {
+  OPERADOR
+  GERENTE
+  ADMIN
 }
 
-model ItemVenda {
-  id            Int     @id @default(autoincrement())
-  vendaId       Int
-  venda         Venda   @relation(fields: [vendaId], references: [id])
-  produtoId     Int
-  produto       Produto @relation(fields: [produtoId], references: [id])
-  quantidade    Int
-  precoUnitario Float
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      Role     @default(OPERADOR)
+}
+
+model Machinery {
+  id          String   @id @default(uuid())
+  name        String
+  status      String   @default("IDLE")
+  lastSeen    DateTime @default(now())
+  telemetries Telemetry[]
+  bindings    ProductionBinding[]
+}
+
+model ProductionBinding {
+  id          String    @id @default(uuid())
+  orderNumber String
+  machineryId String
+  machinery   Machinery @relation(fields: [machineryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+}
+
+model Telemetry {
+  id          String    @id @default(uuid())
+  machineryId String
+  machinery   Machinery @relation(fields: [machineryId], references: [id], onDelete: Cascade)
+  payload     Json
+  createdAt   DateTime  @default(now())
 }
